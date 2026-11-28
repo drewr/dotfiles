@@ -42,11 +42,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795734980,
-        "narHash": "sha256-1hl4EpXyE8SRcht+YBACZS5CjVDVH+QCPGjlboSd0fs=",
+        "lastModified": 1795875179,
+        "narHash": "sha256-zYFpn69lyro2RS6oxf54oFxqeCoAFvQz34w0tUXH98M=",
         "owner": "datum-cloud",
         "repo": "datumctl",
-        "rev": "1f4b41f34810dc1b823adfc560e85daaed87efa7",
+        "rev": "6c3267d3cb6b1e681e8d5b2e094b1cd212897259",
         "type": "github"
       },
       "original": {
@@ -119,11 +119,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795713076,
-        "narHash": "sha256-GUY/RHSSnAJKKI3xk7xrSXrsXFgIOgFrRJOD4uub5J8=",
+        "lastModified": 1795827905,
+        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "361da94fb55c67094ec47322d2757d6616a0de92",
+        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
         "type": "github"
       },
       "original": {
@@ -140,11 +140,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795739562,
-        "narHash": "sha256-F3SHwZyBVnFoeMYPhsHSv0dvNi+vUC2xhfaDeVqWmMM=",
+        "lastModified": 1795889352,
+        "narHash": "sha256-nRmmy7D3liOJggr85/y+OijKUK6/32IYoh3rOklsAqo=",
         "ref": "refs/heads/main",
-        "rev": "a94b49c2724b349a9917966915324ce108f97790",
-        "revCount": 6183,
+        "rev": "9890b3dd2481e950c9525a315ed69e695fa01261",
+        "revCount": 6304,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/jolt-lang/jolt"
@@ -163,11 +163,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795744970,
-        "narHash": "sha256-16lTATuFYJGWSmdkF7S3Ow5tVN9IaaoBW7FzjxSdN4o=",
+        "lastModified": 1795894162,
+        "narHash": "sha256-wooKwc9h4xE8vKk4XgbInNa/VqpdlWspZGDSTezyj5Q=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "3bb37d21c5ad306dec461559b286b8dfdcb2035e",
+        "rev": "13501487204296aae3b259cf16f1756dfeafe8cb",
         "type": "github"
       },
       "original": {
@@ -337,11 +337,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794610312,
-        "narHash": "sha256-CpZeQrmdCWW/kSIzcRG0qlZFvR24XuHoZP1G/FcXCXk=",
+        "lastModified": 1795828289,
+        "narHash": "sha256-emB4w+mNp03Qzv7iRVesn0fzp9YjAamuHFCeuRL0Txk=",
         "owner": "drewr",
         "repo": "zigutils",
-        "rev": "7e6db4a140e1fc9d1daeed04c645000dd3d95e10",
+        "rev": "62ad46d1131142ba18fef2295b41b551d40d5cc6",
         "type": "github"
       },
       "original": {
