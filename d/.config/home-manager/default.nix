@@ -1,5 +1,22 @@
 { config, pkgs, lib, una, ... }:
 
+let
+  # Ghostty on macOS sets TERM=xterm-ghostty, and ssh forwards TERM (but not
+  # Ghostty's terminfo), so a host without Ghostty installed has no entry for
+  # it and tmux exits with "missing or unsuitable terminal: xterm-ghostty".
+  # ncurses 6.6 ships a close copy only under the name `ghostty`, and
+  # ssh-command sessions (`ssh host tmux a`) never source zshrc, so the
+  # zsh.d/01-term fallback doesn't apply to them. Compile Ghostty's own
+  # entry (vendored at d/terminfo/xterm-ghostty) for the home.file symlink
+  # below, keeping truecolor and undercurl instead of degrading to
+  # xterm-256color.
+  ghosttyTerminfo = pkgs.runCommand "xterm-ghostty-terminfo" {
+    nativeBuildInputs = [ pkgs.ncurses ];
+  } ''
+    mkdir -p $out/share/terminfo
+    tic -x -o $out/share/terminfo ${./d/terminfo/xterm-ghostty}
+  '';
+in
 {
   home.username = lib.mkDefault "aar";
   home.homeDirectory = lib.mkDefault "/home/aar";
@@ -77,6 +94,11 @@
     # ssh keys are ever added.
     ".config/systemd/user/gpg-agent-ssh.socket".source =
       config.lib.file.mkOutOfStoreSymlink "/dev/null";
+
+    # Make tmux accept TERM=xterm-ghostty over ssh (see ghosttyTerminfo
+    # above; ncurses reads ~/.terminfo unconditionally).
+    ".terminfo/x/xterm-ghostty".source =
+      "${ghosttyTerminfo}/share/terminfo/x/xterm-ghostty";
   };
 
   home.sessionVariables = {
