@@ -64,9 +64,39 @@ gcloud container clusters get-credentials "$CLUSTER_NAME" \
   --region "$REGION" \
   --project "$PROJECT_ID"
 
+# 5. Store both environments' MCP gateway keys for new shells (~/.zsh.d/40-datum-mcp)
+MCP_KEYS_FILE="$HOME/.config/datum/mcp-keys.env"
+echo "▶ Fetching MCP gateway keys into $MCP_KEYS_FILE ..."
+mkdir -p "$(dirname "$MCP_KEYS_FILE")"
+mcp_tmp="$(mktemp "$MCP_KEYS_FILE.XXXXXX")"
+chmod 600 "$mcp_tmp"
+for mcp_env in staging prod; do
+  case "$mcp_env" in
+    staging) mcp_var="DATUM_MCP_API_KEY_STAGING" ;;
+    prod)    mcp_var="DATUM_MCP_API_KEY_PROD" ;;
+  esac
+  if mcp_key="$(gcloud secrets versions access latest \
+      --secret mcp-gateway-operators-api-key \
+      --project "datum-cloud-$mcp_env" \
+      --impersonate-service-account "developer@datum-cloud-$mcp_env.iam.gserviceaccount.com" \
+      2>/dev/null)" && [[ -n "$mcp_key" ]]; then
+    printf 'export %s=%q\n' "$mcp_var" "$mcp_key" >>"$mcp_tmp"
+    echo "   $mcp_env: updated"
+  elif [[ -f "$MCP_KEYS_FILE" ]] && grep "^export $mcp_var=" "$MCP_KEYS_FILE" >>"$mcp_tmp"; then
+    echo "   ⚠️  $mcp_env: fetch failed, kept previous key"
+  else
+    echo "   ⚠️  $mcp_env: fetch failed, no key stored"
+  fi
+done
+mv "$mcp_tmp" "$MCP_KEYS_FILE"
+
 echo
 echo "✅ Now authenticated as:"
 gcloud config get-value account
 
 echo "✅ kubectl context:"
 kubectl config current-context || echo "kubectl not configured or not installed."
+
+echo
+echo "ℹ️  MCP keys load in new shells; in this one run: source $MCP_KEYS_FILE"
+echo "   Restart Claude Code from a shell that has them."
