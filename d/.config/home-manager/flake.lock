@@ -114,11 +114,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230872,
-        "narHash": "sha256-9a7gXi6n3D0sDrTLAxe7nPuGnORAJLEUD5RdYAnQaIs=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "143473a3f5ea6e53c3b3160ea2fa1bf0d57c2440",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "type": "github"
       },
       "original": {
@@ -135,11 +135,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796231678,
-        "narHash": "sha256-SkKeIeBGrFnRnTEksJVelMyk/gV6NhkEbYmKW/L5ad4=",
+        "lastModified": 1796393291,
+        "narHash": "sha256-y+KLIZ304b7QfrEDuWykxNHRVU2nqvpiToKgILtP8Nc=",
         "ref": "refs/heads/main",
-        "rev": "a1341761acd5f01258baec6fc50284841401dc2b",
-        "revCount": 6571,
+        "rev": "b51921a9ed870f19afb8a0e1898098d58fdb3da7",
+        "revCount": 6774,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/jolt-lang/jolt"
@@ -157,11 +157,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1796228076,
-        "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
+        "lastModified": 1796383335,
+        "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "type": "github"
       },
       "original": {
