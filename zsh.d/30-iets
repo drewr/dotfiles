@@ -1,0 +1,31 @@
+# -*- sh -*-
+
+# Opt-in front door to iets (github:numtide/iets), the cached Nix
+# evaluator. Real `nix` is deliberately untouched: shadowing it with a
+# function would make identical command lines behave differently
+# depending on iets's version. Type `nix ...` to escape to the real one.
+#
+#   ni eval '.#homeConfigurations.aar@x86_64-linux.activationPackage'
+#   ni search . ripgrep
+#   ni derivation show .#pkg
+#   ni diff drv1 drv2        # replaces nix-diff/nvd
+#   ni prefetch URL          # replaces nix-prefetch-url
+#
+# Repeat queries on an unchanged flake answer from iets's tracing cache
+# (~0.05s vs ~7s). Unsupported flags fall back to real nix automatically
+# with one line on stderr. Builds and everything else route to real nix
+# directly: classic-mode builds go through the nix daemon, which this
+# single-user install does not run, so `ni build` must never reach iets.
+if command -v iets >/dev/null 2>&1; then
+  ni() {
+    case $1 in
+      eval|search|derivation)
+        iets nix "$@" ;;
+      diff|prefetch)
+        # not real nix subcommands; pure iets conveniences
+        iets "$@" ;;
+      *)
+        command nix "$@" ;;
+    esac
+  }
+fi
