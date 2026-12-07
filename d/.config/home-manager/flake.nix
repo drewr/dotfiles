@@ -52,9 +52,13 @@
       # aarch64-darwin; aarch64-linux is not supported upstream.
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    iets = {
+      url = "github:numtide/iets";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, una-src, zigutils, datumctl, yolo, llm-agents, jolt }:
+  outputs = { self, nixpkgs, home-manager, una-src, zigutils, datumctl, yolo, llm-agents, jolt, iets }:
   let
     homeModules = [
       ./default.nix
@@ -113,6 +117,7 @@
               llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
               (mkOpendcode2 pkgs llm-agents)
               (mkJoltPackage pkgs.stdenv.hostPlatform.system)
+              iets.packages.${pkgs.stdenv.hostPlatform.system}.default
             ];
             home.username = username;
             home.homeDirectory = homeDirectory;
@@ -147,6 +152,7 @@
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
         (mkOpendcode2 pkgs llm-agents)
         (mkJoltPackage pkgs.stdenv.hostPlatform.system)
+        iets.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
       _module.args.una = buildUna pkgs;
     };
