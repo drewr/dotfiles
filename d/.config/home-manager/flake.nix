@@ -66,6 +66,7 @@
       ./clojure.nix
       ./desktop.nix
       ./network.nix
+      ./rex.nix
     ];
 
     # ghc910 is nixpkgs' default GHC, so its libraries come from cache.nixos.org.
