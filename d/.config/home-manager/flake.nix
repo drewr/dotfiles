@@ -67,6 +67,7 @@
       ./desktop.nix
       ./network.nix
       ./rex.nix
+      ./cmd-key-happy.nix
     ];
 
     # ghc910 is nixpkgs' default GHC, so its libraries come from cache.nixos.org.
