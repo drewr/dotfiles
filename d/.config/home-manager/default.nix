@@ -29,6 +29,9 @@ in
     pkgs.dnslookup
     pkgs.emacs
     pkgs.fzf
+    # Provides lib/locale/locale-archive for nix-built bash scripts so
+    # LC_ALL=en_US.UTF-8 resolves (zshenv exports LOCALE_ARCHIVE from it).
+    pkgs.glibcLocalesUtf8
     pkgs.gh
     pkgs.hut
     pkgs.git
