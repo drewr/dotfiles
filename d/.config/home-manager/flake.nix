@@ -112,7 +112,7 @@
               llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
               datumctl.packages.${pkgs.stdenv.hostPlatform.system}.default
               yolo.packages.${pkgs.stdenv.hostPlatform.system}.default
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
+              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
               llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
               llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
               llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi-acp
@@ -147,7 +147,7 @@
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
         datumctl.packages.${pkgs.stdenv.hostPlatform.system}.default
         yolo.packages.${pkgs.stdenv.hostPlatform.system}.default
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gemini-cli
+        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi-acp

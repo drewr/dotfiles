@@ -70,7 +70,7 @@ Deciding where a script belongs:
 ## Key flake inputs (in flake.nix)
 
 - `nixpkgs` (nixos-unstable, `follows = "llm-agents/nixpkgs"` — deliberately lagging so codex builds).
-- `llm-agents.nix` — provides claude-code, gemini-cli, codex, pi, pi-acp and herdr; its `opencode2` is wrapped and exposed as `opencode`.
+- `llm-agents.nix` — provides claude-code, antigravity-cli, codex, pi, pi-acp and herdr; its `opencode2` is wrapped and exposed as `opencode`.
 - `home-manager` (follows nixpkgs), `zigutils` (zsh-nix-env, gitclone, tmphttp, zsh-hist), `datumctl`, `yolo`.
 - `una-src` — Haskell tool built from source with `pkgs.haskell.packages.ghc910`, nixpkgs' default GHC, so its dependencies come prebuilt. There is no separate `nixpkgs-haskell` pin.
 - `jolt` — `git+https` (its flake needs submodules); no aarch64-linux package upstream, so it is null-filtered there.
