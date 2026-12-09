@@ -45,7 +45,7 @@ install / Makefile          # bootstrap
 
 Both dirs end up contributing files to `~/bin`, each by a different mechanism and a different final form. The two pipelines are disjoint in `~/bin` — no name is served by both:
 
-- **`d/.config/home-manager/d/bin/`** — 11 scripts (diskfree, gcp-env, gh-assigned, gh-user-activity, latency-tcp, my-ip, oc-status, ping1, pingn, rand, ssh-signing-key). Each must be registered in a module's `home.file` (default.nix, network.nix, util.nix). These reach `~/bin` **only** as Home Manager–managed **symlinks** — reproducible and rebuilt by `make home`.
+- **`d/.config/home-manager/d/bin/`** — 12 scripts (diskfree, gcp-env, gh-assigned, gh-user-activity, latency-tcp, my-ip, oc-status, ping1, pingn, rand, ssh-signing-key, tmux-pick). Each must be registered in a module's `home.file` (default.nix, network.nix, util.nix). These reach `~/bin` **only** as Home Manager–managed **symlinks** — reproducible and rebuilt by `make home`.
 - Root **`d/bin/`** — 29 scripts. These are **copied** (not symlinked) into `~/bin` by `make install` when it tar-extracts the whole `d/` tree. They land as real files and stay nix-unmanaged.
 
 `make install`'s tar preserves paths: the flake `d/` subtree copies into `~/.config/home-manager/d/` (e.g. `~/.config/home-manager/d/bin/rand`), never flattened into `~/bin`. So the flake scripts are never plain files in `~/bin` — only symlinks, from `home.file`. The two mechanisms don't overlap.

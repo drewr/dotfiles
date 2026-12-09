@@ -1,0 +1,120 @@
+#!/bin/sh
+
+# Lists the tmux sessions on this machine and on every host in the hosts file,
+# lets you pick one with fzf, and takes you there. tmux.conf binds it to
+# prefix-W through run-shell:
+#
+#   tmux-pick CLIENT SESSION
+#
+# CLIENT and SESSION are the client that pressed the key and its session, so
+# the switch or hop acts on that client, not on whichever one tmux
+# considers current. The script reopens itself in a popup on that client with
+# --popup. It opens the popup itself because tmux doesn't expand formats such
+# as #{client_name} in a display-popup command, only in run-shell.
+#
+# Picking a local session switches the client to it. Picking a remote session
+# hops there: the client detaches and the terminal runs
+# `ssh -t HOST tmux new-session -A -s NAME` in its place, so there is one tmux
+# layer and the prefix reaches the remote one. Detaching from the remote
+# (prefix-d), or losing the connection, reattaches the local session you left.
+# "+ new session" starts a fresh remote session the same way.
+#
+# Hosts file: ~/.config/tmux-hosts (or $TMUX_PICK_HOSTS), one ssh destination
+# per line. Blank lines and # comments are ignored, and a line equal to this
+# machine's short hostname is skipped. Hosts are queried in parallel with a
+# 3 second connect timeout and BatchMode, so an unreachable host or one that
+# would prompt for a password shows as unreachable instead of hanging.
+
+tab=$(printf '\t')
+
+# The tmux server long outlives any one login, so run-shell gets its stale
+# environment. Its PATH can miss the nix profile, leaving no fzf and a system
+# tmux too old to talk to the server.
+PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/opt/homebrew/bin:$PATH"
+export PATH
+
+# Quote $1 for a POSIX shell.
+q() {
+  printf "'%s'" "$(printf %s "$1" | sed "s/'/'\\\\''/g")"
+}
+
+# A display-popup command waits for its popup to close. A hop closes it by
+# detaching the client, which hangs up the waiting command, and run-shell then
+# shows "returned 129" in the pane you come back to. Start the popup in the
+# background so run-shell has nothing to wait for.
+if [ "$1" != --popup ]; then
+  tmux display-popup -c "$1" -E -w 80% -h 60% -T ' sessions ' \
+    "$(q "$0") --popup $(q "$1") $(q "$2")" >/dev/null 2>&1 &
+  exit 0
+fi
+client=$2
+session=$3
+hosts=${TMUX_PICK_HOSTS:-${XDG_CONFIG_HOME:-$HOME/.config}/tmux-hosts}
+self=$(hostname -s)
+
+# The remote command runs in a non-interactive shell, which may not have the
+# nix profile on PATH.
+remote_path='PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/opt/homebrew/bin:$PATH"'
+fmt="#{session_name}${tab}#{session_windows} windows#{?session_attached, (attached),}"
+
+# Prints KIND<tab>HOST<tab>SESSION<tab>INFO lines. KIND is local, remote, new
+# or down.
+list() {
+  tmux list-sessions -F "local${tab}${self}${tab}${fmt}"
+  [ -r "$hosts" ] || return 0
+  sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "$hosts" | {
+    while read -r h; do
+      [ "$h" = "$self" ] && continue
+      (
+        if out=$(ssh -n -o BatchMode=yes -o ConnectTimeout=3 "$h" \
+            "$remote_path tmux list-sessions -F $(q "$fmt") 2>/dev/null; exit 0" \
+            2>/dev/null); then
+          # One write per host, so parallel hosts never interleave lines.
+          printf '%s' "$(
+            [ -n "$out" ] && printf '%s\n' "$out" | sed "s/^/remote${tab}${h}${tab}/"
+            printf 'new%s%s%s%s+ new session\n' "$tab" "$h" "$tab" "$tab"
+          )
+"
+        else
+          printf 'down%s%s%s%sunreachable\n' "$tab" "$h" "$tab" "$tab"
+        fi
+      ) &
+    done
+    wait
+  }
+}
+
+# Appends a padded display column, flushing each line so fzf shows local
+# sessions at once and each host as it answers.
+annotate() {
+  awk -F "$tab" -v OFS="$tab" \
+    '{ print $1, $2, $3, sprintf("%-16s %-28s %s", $2, $3, $4); fflush() }'
+}
+
+sel=$(list | annotate | fzf --delimiter="$tab" --with-nth=4 \
+  --prompt='session> ' --no-sort --layout=reverse) || exit 0
+[ -n "$sel" ] || exit 0
+
+kind=$(printf '%s\n' "$sel" | cut -f1)
+host=$(printf '%s\n' "$sel" | cut -f2)
+name=$(printf '%s\n' "$sel" | cut -f3)
+
+case $kind in
+local)
+  exec tmux switch-client -c "$client" -t "=$name"
+  ;;
+down)
+  exec tmux display-message -c "$client" "tmux-pick: $host is unreachable"
+  ;;
+esac
+
+if [ "$kind" = remote ]; then
+  cmd="$remote_path exec tmux new-session -A -s $(q "$name")"
+else
+  cmd="$remote_path exec tmux new-session"
+fi
+
+# detach-client -E runs this in the client's own process and environment, so
+# the ssh gets the terminal and its agent socket, not the tmux server's.
+exec tmux detach-client -t "$client" -E \
+  "ssh -t $(q "$host") $(q "$cmd"); exec tmux attach-session -t $(q "$session")"
