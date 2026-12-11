@@ -30,7 +30,9 @@
       flake = false;
     };
     zigutils = {
-      url = "github:drewr/zigutils";
+      # Moved to sourcehut; the flake there serves prebuilt packages from
+      # release artifacts (no Zig toolchain needed downstream).
+      url = "git+https://git.sr.ht/~drewr/zigutils";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     datumctl = {

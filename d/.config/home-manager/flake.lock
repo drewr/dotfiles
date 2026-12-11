@@ -347,17 +347,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795828289,
-        "narHash": "sha256-emB4w+mNp03Qzv7iRVesn0fzp9YjAamuHFCeuRL0Txk=",
-        "owner": "drewr",
-        "repo": "zigutils",
-        "rev": "62ad46d1131142ba18fef2295b41b551d40d5cc6",
-        "type": "github"
+        "lastModified": 1797007661,
+        "narHash": "sha256-kwbnCqd6AeCuaYJRxmHguPxnf8K4/KdmpT1LE7wwgXw=",
+        "ref": "refs/heads/main",
+        "rev": "1f13a5dbcea7a0599b00a61cc7f1ae2bb749ab34",
+        "revCount": 55,
+        "type": "git",
+        "url": "https://git.sr.ht/~drewr/zigutils"
       },
       "original": {
-        "owner": "drewr",
-        "repo": "zigutils",
-        "type": "github"
+        "type": "git",
+        "url": "https://git.sr.ht/~drewr/zigutils"
       }
     }
   },
