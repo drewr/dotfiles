@@ -2,6 +2,9 @@
 #
 # update-dotfiles: pull, refresh flake deps, rebuild home-manager, commit.
 #
+# Requires PROFILE=core|dev|full in the environment (passed through to
+# `make home`); there is no default on purpose.
+#
 # Equivalent to: git pull && make update && make home && git add . && git commit -m "chore: update deps"
 # but safer: fails fast on errors, fast-forwards instead of merging, can stash
 # local changes, and skips the commit when nothing actually changed.
@@ -30,6 +33,8 @@ options:
   --no-commit   do not commit (leaves the tree dirty for review)
   --stash       stash local changes before pulling and restore them at the end
   -h, --help    show this help and exit
+
+Requires: PROFILE=core|dev|full in the environment (see AGENTS.md, "Profiles").
 EOF
 }
 
@@ -53,6 +58,14 @@ while (($#)); do
     esac
     shift
 done
+
+# PROFILE is required, same as build-home-manager: fail fast before we touch
+# anything, rather than dying halfway through an update.
+case "${PROFILE:-}" in
+    core|dev|full) ;;
+    "") die "PROFILE is required (core|dev|full), e.g. PROFILE=full $(basename "$0")" ;;
+    *)  die "unknown PROFILE '$PROFILE' (expected core|dev|full)" ;;
+esac
 
 # --- setup -------------------------------------------------------------------
 cd "$SCRIPT_DIR"

@@ -36,7 +36,9 @@ On success, note that `d/.config/home-manager/flake.lock` changed.
 
 If `make update` succeeded, run `make home` (runs `make install` then
 `zsh build-home-manager`). This builds and switches the Home Manager
-generation for the current system.
+generation for the current system. Requires `PROFILE=core|dev|full`; there is
+no default — ask which profile this machine should use if it is not already
+established (check `~/.config/home-manager/current-config` on the host).
 
 ### 4. Commit the lockfile
 

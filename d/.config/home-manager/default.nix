@@ -1,6 +1,10 @@
-{ config, pkgs, lib, una, ... }:
+{ config, pkgs, lib, ... }:
 
 let
+  profile = config.dotfiles.profile;
+  isDev = profile != "core";
+  isFull = profile == "full";
+
   # Ghostty on macOS sets TERM=xterm-ghostty, and ssh forwards TERM (but not
   # Ghostty's terminfo), so a host without Ghostty installed has no entry for
   # it and tmux exits with "missing or unsuitable terminal: xterm-ghostty".
@@ -16,26 +20,44 @@ let
     mkdir -p $out/share/terminfo
     tic -x -o $out/share/terminfo ${./d/terminfo/xterm-ghostty}
   '';
-in
-{
-  home.username = lib.mkDefault "aar";
-  home.homeDirectory = lib.mkDefault "/home/aar";
-  home.stateVersion = "22.05";
 
-  home.packages = [
+  # Packages on every tier: enough for a recoverable shell. Cloud, agents,
+  # editors beyond vim and documentation tooling live in dev/full.
+  corePackages = [
     pkgs.autossh
-    pkgs.awscli2
     pkgs.curlFull
-    pkgs.dnslookup
-    pkgs.emacs
     pkgs.fzf
-    # Provides lib/locale/locale-archive for nix-built bash scripts so
-    # LC_ALL=en_US.UTF-8 resolves (zshenv exports LOCALE_ARCHIVE from it).
-    pkgs.glibcLocalesUtf8
     pkgs.gh
-    pkgs.hut
     pkgs.git
     pkgs.git-crypt
+    pkgs.htop
+    pkgs.jq
+    pkgs.jujutsu
+    pkgs.keychain
+    pkgs.gnumake
+    pkgs.mosh
+    pkgs.ripgrep
+    pkgs.tmux
+    pkgs.vim
+    pkgs.xh
+    pkgs.xz
+  ]
+  # Provides lib/locale/locale-archive for nix-built bash scripts so
+  # LC_ALL=en_US.UTF-8 resolves (zshenv exports LOCALE_ARCHIVE from it).
+  # glibcLocalesUtf8 evaluates to null off Linux, so gate it.
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.glibcLocalesUtf8 ];
+
+  devPackages = [
+    pkgs.emacs
+    pkgs.nodejs
+    pkgs.pandoc
+    pkgs.python3
+  ];
+
+  fullPackages = [
+    pkgs.awscli2
+    pkgs.dnslookup
+    pkgs.hut
     pkgs.claude-agent-acp
     pkgs.codex-acp
     (pkgs.google-cloud-sdk.withExtraComponents (with pkgs.google-cloud-sdk.components; [
@@ -43,53 +65,24 @@ in
       gsutil
     ]))
     pkgs.gnupg
-    pkgs.htop
     pkgs.ispell
     pkgs.jet
-    pkgs.jq
-    pkgs.jujutsu
-    pkgs.keychain
     pkgs.kubectl
-    pkgs.gnumake
-    pkgs.mosh
-    pkgs.nodejs
-    pkgs.pandoc
     pkgs.podman
-    pkgs.python3
-    pkgs.ripgrep
     pkgs.simple-http-server
-    pkgs.tmux
-    # compile takes forever... ## una.packages.${pkgs.stdenv.hostPlatform.system}.default
-    pkgs.xh
-    pkgs.xz
-
-    # # It is sometimes useful to fine-tune packages, for example, by applying
-    # # overrides. You can do that directly here, just don't forget the
-    # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
-    # # fonts?
-    # (pkgs.nerdfonts.override { fonts = [ "FantasqueSansMono" ]; })
   ];
 
-  home.file = {
-    ".claude/settings.defaults.json".source = ./d/claude-settings-defaults.json;
+  coreFiles = {
     ".gitconfig".source = ./d/gitconfig;
     ".gitconfig-datum".source = ./d/gitconfig-datum;
     ".tmux.conf".source = ./d/tmux.conf;
     ".ssh/allowed_signers".source = ./d/ssh-allowed-signers;
 
-    "bin/gcp-env" = { source = ./d/bin/gcp-env; executable = true; };
     "bin/rand".source = ./d/bin/rand;
-    "bin/oc-status" = { source = ./d/bin/oc-status; executable = true; };
     "bin/diskfree" = { source = ./d/bin/diskfree; executable = true; };
     "bin/tmux-pick" = { source = ./d/bin/tmux-pick; executable = true; };
 
-    ".npmrc".text = ''
-    prefix=${config.home.homeDirectory}/.npm
-    '';
-
-    ".config/home-manager/current-config".text = ''
-      hoping to put in \$\{config.home\} at some point
-    '';
+    ".config/home-manager/current-config".text = profile;
   } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
     # gpg-agent's ssh socket is advertised in the systemd user environment at
     # boot (ExecStartPost=systemctl --user set-environment) even though it
@@ -105,40 +98,65 @@ in
       "${ghosttyTerminfo}/share/terminfo/x/xterm-ghostty";
   };
 
+  devFiles = {
+    ".npmrc".text = ''
+      prefix=${config.home.homeDirectory}/.npm
+    '';
+  };
+
+  fullFiles = {
+    ".claude/settings.defaults.json".source = ./d/claude-settings-defaults.json;
+    "bin/gcp-env" = { source = ./d/bin/gcp-env; executable = true; };
+    "bin/oc-status" = { source = ./d/bin/oc-status; executable = true; };
+  };
+in
+{
+  home.username = lib.mkDefault "aar";
+  home.homeDirectory = lib.mkDefault "/home/aar";
+  home.stateVersion = "22.05";
+
+  home.packages = corePackages
+    ++ lib.optionals isDev devPackages
+    ++ lib.optionals isFull fullPackages;
+
+  home.file = coreFiles // lib.optionalAttrs isDev devFiles // lib.optionalAttrs isFull fullFiles;
+
   home.sessionVariables = {
     HM_VERSION = "THIS SHOULD GET A VALUE FROM config";
   };
 
-  home.activation.mergeClaudeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    defaults="$HOME/.claude/settings.defaults.json"
-    settings="$HOME/.claude/settings.json"
-    if [ -f "$defaults" ]; then
+  home.activation = lib.optionalAttrs isFull {
+    mergeClaudeSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      defaults="$HOME/.claude/settings.defaults.json"
+      settings="$HOME/.claude/settings.json"
+      if [ -f "$defaults" ]; then
+        if [ -f "$settings" ]; then
+          tmp=$(${pkgs.coreutils}/bin/mktemp)
+          ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$defaults" "$settings" > "$tmp" \
+            && mv "$tmp" "$settings"
+        else
+          ${pkgs.coreutils}/bin/install -Dm644 "$defaults" "$settings"
+        fi
+      fi
+    '';
+
+    # opencode writes ~/.config/opencode/cli.json itself (the TUI settings dialog
+    # and /themes persist to it), so it cannot be a read-only home.file symlink.
+    # Merge repo defaults underneath the user's copy instead: new defaults reach
+    # existing installs while anything chosen in the TUI still wins.
+    bootstrapOpenCodeCli = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      defaults=${./d/opencode-cli.json}
+      settings="$HOME/.config/opencode/cli.json"
       if [ -f "$settings" ]; then
         tmp=$(${pkgs.coreutils}/bin/mktemp)
         ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$defaults" "$settings" > "$tmp" \
-          && mv "$tmp" "$settings"
+          && ${pkgs.coreutils}/bin/chmod 0644 "$tmp" \
+          && ${pkgs.coreutils}/bin/mv "$tmp" "$settings"
       else
         ${pkgs.coreutils}/bin/install -Dm644 "$defaults" "$settings"
       fi
-    fi
-  '';
-
-  # opencode writes ~/.config/opencode/cli.json itself (the TUI settings dialog
-  # and /themes persist to it), so it cannot be a read-only home.file symlink.
-  # Merge repo defaults underneath the user's copy instead: new defaults reach
-  # existing installs while anything chosen in the TUI still wins.
-  home.activation.bootstrapOpenCodeCli = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    defaults=${./d/opencode-cli.json}
-    settings="$HOME/.config/opencode/cli.json"
-    if [ -f "$settings" ]; then
-      tmp=$(${pkgs.coreutils}/bin/mktemp)
-      ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$defaults" "$settings" > "$tmp" \
-        && ${pkgs.coreutils}/bin/chmod 0644 "$tmp" \
-        && ${pkgs.coreutils}/bin/mv "$tmp" "$settings"
-    else
-      ${pkgs.coreutils}/bin/install -Dm644 "$defaults" "$settings"
-    fi
-  '';
+    '';
+  };
 
   programs.home-manager.enable = true;
 }

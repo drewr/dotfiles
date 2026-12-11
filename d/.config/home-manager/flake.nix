@@ -60,7 +60,12 @@
 
   outputs = { self, nixpkgs, home-manager, una-src, zigutils, datumctl, yolo, llm-agents, jolt, iets }:
   let
+    lib = nixpkgs.lib;
+
+    # Build profiles (see profiles.nix): core ⊂ dev ⊂ full. The module list is
+    # static; each module gates its payload on config.dotfiles.profile.
     homeModules = [
+      ./profiles.nix
       ./default.nix
       ./util.nix
       ./clojure.nix
@@ -71,7 +76,10 @@
       ./cmd-key-happy.nix
     ];
 
-    # ghc910 is nixpkgs' default GHC, so its libraries come from cache.nixos.org.
+    # ghc910 is nixpkgs' default GHC, so the compiler and its libraries come
+    # prebuilt from cache.nixos.org; only una's own sources compile locally.
+    # Keep it that way — building GHC on a low-power machine is unacceptable.
+    # Una is full-tier only; core and dev pull in no Haskell at all.
     buildUna = pkgs: pkgs.haskell.packages.ghc910.callCabal2nix "una" una-src {};
     mkUnaPackage = system: buildUna nixpkgs.legacyPackages.${system};
 
@@ -92,7 +100,34 @@
     # nulls out of the package lists below.
     mkJoltPackage = (import ./jolt.nix { inherit nixpkgs jolt; });
 
-    mkHomeConfig = system: username: unaPackage: extraModules:
+    # zigutils shell integration (zsh-nix-env, gitclone, tmphttp, zsh-hist) is
+    # load-bearing for zsh, so it ships in every profile.
+    zigutilsPackages = pkgs:
+      map (name: zigutils.packages.${pkgs.stdenv.hostPlatform.system}.${name})
+        [ "zsh-nix-env" "gitclone" "tmphttp" "zsh-hist" ];
+
+    # Everything beyond the zigutils tools: agents, cloud CLIs, jolt and una.
+    # Full tier only.
+    fullOnlyPackages = pkgs: unaPackage:
+      let
+        system = pkgs.stdenv.hostPlatform.system;
+      in
+      [
+        llm-agents.packages.${system}.claude-code
+        datumctl.packages.${system}.default
+        yolo.packages.${system}.default
+        llm-agents.packages.${system}.antigravity-cli
+        llm-agents.packages.${system}.codex
+        llm-agents.packages.${system}.pi
+        llm-agents.packages.${system}.pi-acp
+        llm-agents.packages.${system}.herdr
+        (mkOpendcode2 pkgs llm-agents)
+        (mkJoltPackage pkgs.stdenv.hostPlatform.system)
+        iets.packages.${system}.default
+        unaPackage
+      ];
+
+    mkHomeConfig = system: username: unaPackage: profile:
       let
         pkgs = import nixpkgs { system = system; config.allowUnfree = true; };
         homeDirectory =
@@ -102,26 +137,12 @@
       in
       home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
-        modules = homeModules ++ extraModules ++ [
+        modules = homeModules ++ [
+          { dotfiles.profile = profile; }
           {
-            home.packages = builtins.filter (p: p != null) [
-              unaPackage
-              zigutils.packages.${pkgs.stdenv.hostPlatform.system}.zsh-nix-env
-              zigutils.packages.${pkgs.stdenv.hostPlatform.system}.gitclone
-              zigutils.packages.${pkgs.stdenv.hostPlatform.system}.tmphttp
-              zigutils.packages.${pkgs.stdenv.hostPlatform.system}.zsh-hist
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-              datumctl.packages.${pkgs.stdenv.hostPlatform.system}.default
-              yolo.packages.${pkgs.stdenv.hostPlatform.system}.default
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi-acp
-              llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
-              (mkOpendcode2 pkgs llm-agents)
-              (mkJoltPackage pkgs.stdenv.hostPlatform.system)
-              iets.packages.${pkgs.stdenv.hostPlatform.system}.default
-            ];
+            home.packages = builtins.filter (p: p != null)
+              (zigutilsPackages pkgs
+                ++ lib.optionals (profile == "full") (fullOnlyPackages pkgs unaPackage));
             home.username = username;
             home.homeDirectory = homeDirectory;
           }
@@ -136,39 +157,35 @@
       x86_64-linux = mkUnaPackage "x86_64-linux";
       aarch64-linux = mkUnaPackage "aarch64-linux";
     };
+
+    users = [ "aar" "drewr" ];
+
+    profiles = [ "full" "dev" "core" ];
+
+    # <user>@<system> is the full profile (the historical name, so existing
+    # invocations keep working); -dev and -core are the smaller tiers.
+    mkConfigsFor = system: unaPackage:
+      builtins.listToAttrs (
+        builtins.concatMap (user: map (profile: {
+          name = if profile == "full"
+            then "${user}@${system}"
+            else "${user}@${system}-${profile}";
+          value = mkHomeConfig system user unaPackage profile;
+        }) profiles) users);
   in {
     homeManagerModules.default = { pkgs, ... }: {
       imports = homeModules;
-      home.packages = builtins.filter (p: p != null) [
-        (buildUna pkgs)
-        zigutils.packages.${pkgs.stdenv.hostPlatform.system}.zsh-nix-env
-        zigutils.packages.${pkgs.stdenv.hostPlatform.system}.gitclone
-        zigutils.packages.${pkgs.stdenv.hostPlatform.system}.tmphttp
-        zigutils.packages.${pkgs.stdenv.hostPlatform.system}.zsh-hist
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-        datumctl.packages.${pkgs.stdenv.hostPlatform.system}.default
-        yolo.packages.${pkgs.stdenv.hostPlatform.system}.default
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi-acp
-        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr
-        (mkOpendcode2 pkgs llm-agents)
-        (mkJoltPackage pkgs.stdenv.hostPlatform.system)
-        iets.packages.${pkgs.stdenv.hostPlatform.system}.default
-      ];
+      home.packages = builtins.filter (p: p != null) (
+        zigutilsPackages pkgs
+        ++ fullOnlyPackages pkgs (buildUna pkgs));
       _module.args.una = buildUna pkgs;
+      # profiles.nix defaults dotfiles.profile to "full", so external
+      # consumers of homeManagerModules.default get the same config as before.
     };
 
-    homeConfigurations = {
-      "aar@aarch64-darwin" = mkHomeConfig "aarch64-darwin" "aar" systems.aarch64-darwin [];
-      "drewr@aarch64-darwin" = mkHomeConfig "aarch64-darwin" "drewr" systems.aarch64-darwin [];
-
-      "aar@x86_64-linux" = mkHomeConfig "x86_64-linux" "aar" systems.x86_64-linux [];
-      "drewr@x86_64-linux" = mkHomeConfig "x86_64-linux" "drewr" systems.x86_64-linux [];
-
-      "aar@aarch64-linux" = mkHomeConfig "aarch64-linux" "aar" systems.aarch64-linux [];
-      "drewr@aarch64-linux" = mkHomeConfig "aarch64-linux" "drewr" systems.aarch64-linux [];
-    };
+    homeConfigurations =
+      mkConfigsFor "aarch64-darwin" systems.aarch64-darwin
+      // mkConfigsFor "x86_64-linux" systems.x86_64-linux
+      // mkConfigsFor "aarch64-linux" systems.aarch64-linux;
   };
 }

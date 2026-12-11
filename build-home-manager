@@ -1,5 +1,28 @@
 #!/bin/sh
 
+# PROFILE is required: pick the build tier for this machine.
+#   core  base shell — enough to recover/operate a headless or low-power box
+#         (fury). No GHC, no agents, no cloud, no node/python.
+#   dev   core + programming languages (node, python, clojure, janet), emacs.
+#   full  dev + agents (llm-agents, datumctl, yolo, opencode2, ...), cloud
+#         CLIs, desktop packages, network diagnostics, jolt and una (built
+#         with cached GHC). This is what `<user>@<system>` (no suffix) maps
+#         to, and what machines built before profiles existed were building.
+profile="${PROFILE:-}"
+case "$profile" in
+  full) suffix="" ;;
+  core|dev) suffix="-${profile}" ;;
+  "")
+    echo "error: PROFILE is required (core|dev|full); e.g." >&2
+    echo "  PROFILE=core $0" >&2
+    exit 2
+    ;;
+  *)
+    echo "error: unknown PROFILE '$profile' (expected core|dev|full)" >&2
+    exit 2
+    ;;
+esac
+
 system=$(uname -mo)
 nix_arch=$system
 username=${LOGNAME:-$(whoami)}
@@ -12,7 +35,8 @@ else
   nix_arch=aarch64-linux
 fi
 
-echo BUILDING ${username}@${nix_arch}
+config="${username}@${nix_arch}${suffix}"
+echo BUILDING "$config"
 
 (
   cd "$HOME/.config/home-manager" || exit 1
@@ -31,5 +55,5 @@ echo BUILDING ${username}@${nix_arch}
 extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
 accept-flake-config = true" \
     nix run github:nix-community/home-manager/release-26.05 -- \
-          switch --flake ".#${username}@${nix_arch}" ${nix_args}
+          switch --flake ".#${config}" ${nix_args}
 )

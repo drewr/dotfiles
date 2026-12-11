@@ -1,7 +1,12 @@
-{ config, lib, pkgs, una, ... }:
+{ config, lib, pkgs, ... }:
 
+# Network diagnostics. Full tier only: useful on servers and workstations,
+# not on a minimal rescue shell.
+let
+  isFull = config.dotfiles.profile == "full";
+in
 {
-  home.packages = [
+  home.packages = lib.optionals isFull ([
     # Lookups: bind's dnsutils output ships dig/nslookup/delv/nsupdate and the
     # host output ships host; taking those two beats the whole bind package.
     # `dnslookup` in default.nix is an unrelated DoH/DoT client.
@@ -30,9 +35,9 @@
     pkgs.tcpdump
   ]
   # nixpkgs' GNU traceroute is Linux-only; Darwin keeps /usr/sbin/traceroute.
-  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.traceroute ];
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.traceroute ]);
 
-  home.file = {
+  home.file = lib.optionalAttrs isFull {
     "bin/my-ip".source = ./d/bin/my-ip;
     "bin/latency-tcp".source = ./d/bin/latency-tcp;
     "bin/ping1".source = ./d/bin/ping1;
