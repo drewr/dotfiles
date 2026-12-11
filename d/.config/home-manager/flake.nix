@@ -64,6 +64,7 @@
       ./default.nix
       ./util.nix
       ./clojure.nix
+      ./janet.nix
       ./desktop.nix
       ./network.nix
       ./rex.nix
