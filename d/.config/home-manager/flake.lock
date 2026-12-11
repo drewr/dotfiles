@@ -326,11 +326,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793753609,
-        "narHash": "sha256-85me45iMo0Su/A5adsXwQjeh3InEnhWDTF5CtpFQPCs=",
+        "lastModified": 1796854073,
+        "narHash": "sha256-ff+2RCmcjeP/UGSCjLHUWGqlujNB1P2KgnvN9yS1lM0=",
         "owner": "drewr",
         "repo": "yolo",
-        "rev": "c25489dab0b979118f45777697e172f1163aeaec",
+        "rev": "f3b1c3e41c7c384670763834eb43bd4cea010725",
         "type": "github"
       },
       "original": {
