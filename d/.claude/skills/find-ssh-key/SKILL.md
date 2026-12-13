@@ -1,6 +1,6 @@
 ---
-name: find-ssh-agent
-description: Find a forwarded SSH agent socket with live identities and set SSH_AUTH_SOCK; if a running agent has no key, load one into it from Datum Cloud (datumctl env) or from ~/.ssh
+name: find-ssh-key
+description: Find an SSH key that works for git push and commit signing, and set SSH_AUTH_SOCK; checks forwarded agents first, then loads a key into a running agent from Datum Cloud (datumctl env) or from ~/.ssh
 ---
 
 Run every `ssh-add` and `ssh` below with a `timeout`: a dead or prompting agent otherwise hangs the shell.
