@@ -125,6 +125,7 @@
         llm-agents.packages.${system}.pi
         llm-agents.packages.${system}.pi-acp
         llm-agents.packages.${system}.herdr
+        llm-agents.packages.${system}.herdr-core
         (mkOpendcode2 pkgs llm-agents)
         (mkJoltPackage pkgs.stdenv.hostPlatform.system)
         iets.packages.${system}.default
