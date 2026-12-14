@@ -1,6 +1,6 @@
 ---
-name: find-ssh-agent
-description: Find a forwarded SSH agent socket with live identities and set SSH_AUTH_SOCK; if a running agent has no key, load a local private key from ~/.ssh into it
+name: find-ssh-key
+description: Find an SSH key that works for git push and commit signing, and set SSH_AUTH_SOCK; checks forwarded agents first, then loads a key into a running agent from Datum Cloud (datumctl env) or from ~/.ssh
 ---
 
 Run every `ssh-add` and `ssh` below with a `timeout`: a dead or prompting agent otherwise hangs the shell.
@@ -56,11 +56,36 @@ SSH_AUTH_SOCK=<socket> timeout 15 ssh -T git@github.com 2>&1
 
 Report which socket authenticates successfully as the user. If none does, go to step 4.
 
-## 4. Load a local private key
+## 4. Give a running agent a key
 
-When no agent holds a key that works, load one from `~/.ssh` into an agent that is already running: one of the EMPTY sockets from step 2, or one whose keys failed GitHub auth.
+When no agent holds a key that works, load one into an agent that is already running: one of the EMPTY sockets from step 2, or one whose keys failed GitHub auth. Try the key in Datum Cloud first (4a), then local keys (4b).
 
 **If no agent is running, stop and ask the human.** Don't start one with `ssh-agent`: a new agent outlives the session, holds a private key nobody chose to unlock, and isn't the one the human's shell uses. Say no agent is reachable, and suggest they reconnect with agent forwarding (`ssh -A`) or start an agent and `ssh-add` a key themselves; then run this skill again.
+
+### 4a. The key in Datum Cloud
+
+The `ops` app in the `drewr-y4nd1b` project keeps an SSH private key in its Secret, as `SSH_KEY`. `datumctl env run` puts it in a child's environment, so it reaches the agent without touching disk.
+
+Check that the key is there, without printing it:
+
+```bash
+timeout 30 datumctl --project drewr-y4nd1b env list ops
+```
+
+Never print the app's environment (`env run ops -- env`, `echo $SSH_KEY`): it holds the private key and other tokens. `env list` masks the values.
+
+If the list shows `SSH_KEY`, load it with an 8-hour lifetime and check it:
+
+```bash
+SSH_AUTH_SOCK=<socket> timeout 30 datumctl --project drewr-y4nd1b env run ops -- \
+  sh -c 'printf "%s\n" "$SSH_KEY" | ssh-add -t 8h -'
+SSH_AUTH_SOCK=<socket> timeout 5 ssh-add -l
+SSH_AUTH_SOCK=<socket> timeout 15 ssh -T git@github.com 2>&1
+```
+
+If `datumctl` fails to authenticate, isn't installed, or the list has no `SSH_KEY`, report that and go to 4b. Don't try to log in to Datum Cloud for the human.
+
+### 4b. A local private key
 
 Prefer the keys `~/.ssh/allowed_signers` authorizes for commit signing (`~/bin/ssh-signing-key` uses the same order): `id_ecdsa`, then `id_ed25519`.
 
