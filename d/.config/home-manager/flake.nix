@@ -15,12 +15,11 @@
   };
 
   inputs = {
-    # Track the nixpkgs rev llm-agents pins, so every input shares one nixpkgs
-    # and llm-agents packages (codex, herdr, ...) come prebuilt from
-    # cache.numtide.com. Keep the nixpkgs pin aligned with llm-agents: codex
-    # uses aws-lc, and newer nixpkgs dropped its openssl.pc compat file, so a
-    # nixpkgs rev newer than llm-agents' breaks the build.
-    nixpkgs.follows = "llm-agents/nixpkgs";
+    # EXPERIMENT: newest nixpkgs-unstable, shared with llm-agents so every
+    # input uses one nixpkgs. Older nixpkgs (81aaf405 and later up to the
+    # babashka/GraalVM fix) broke babashka; see git log. Codex may break on
+    # this rev (aws-lc openssl.pc); revert to llm-agents/nixpkgs if so.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -44,7 +43,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.zigutils.follows = "zigutils";
     };
-    llm-agents.url = "github:numtide/llm-agents.nix";
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Use the git scheme (not github:) because jolt's flake declares
     # `inputs.self.submodules = true`, which the github fetcher rejects
     # (NixOS/nix#13571). The git+https fetcher supports submodules.
