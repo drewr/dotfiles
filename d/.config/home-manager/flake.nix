@@ -47,22 +47,13 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Use the git scheme (not github:) because jolt's flake declares
-    # `inputs.self.submodules = true`, which the github fetcher rejects
-    # (NixOS/nix#13571). The git+https fetcher supports submodules.
-    jolt = {
-      url = "git+https://github.com/jolt-lang/jolt";
-      # Note: jolt's flake only exposes packages for x86_64-linux and
-      # aarch64-darwin; aarch64-linux is not supported upstream.
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     iets = {
       url = "github:numtide/iets";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, una-src, zigutils, datumctl, yolo, llm-agents, jolt, iets }:
+  outputs = { self, nixpkgs, home-manager, una-src, zigutils, datumctl, yolo, llm-agents, iets }:
   let
     lib = nixpkgs.lib;
 
@@ -99,18 +90,13 @@
       '';
     };
 
-    # jolt's flake only exposes packages for x86_64-linux and aarch64-darwin;
-    # aarch64-linux is not supported upstream, so return null there and filter
-    # nulls out of the package lists below.
-    mkJoltPackage = (import ./jolt.nix { inherit nixpkgs jolt; });
-
     # zigutils shell integration (zsh-nix-env, gitclone, tmphttp, zsh-hist) is
     # load-bearing for zsh, so it ships in every profile.
     zigutilsPackages = pkgs:
       map (name: zigutils.packages.${pkgs.stdenv.hostPlatform.system}.${name})
         [ "zsh-nix-env" "gitclone" "tmphttp" "zsh-hist" ];
 
-    # Everything beyond the zigutils tools: agents, cloud CLIs, jolt and una.
+    # Everything beyond the zigutils tools: agents, cloud CLIs and una.
     # Full tier only.
     fullOnlyPackages = pkgs: unaPackage:
       let
@@ -127,7 +113,6 @@
         llm-agents.packages.${system}.herdr
         llm-agents.packages.${system}.herdr-core
         (mkOpendcode2 pkgs llm-agents)
-        (mkJoltPackage pkgs.stdenv.hostPlatform.system)
         iets.packages.${system}.default
         unaPackage
       ];
@@ -145,9 +130,8 @@
         modules = homeModules ++ [
           { dotfiles.profile = profile; }
           {
-            home.packages = builtins.filter (p: p != null)
-              (zigutilsPackages pkgs
-                ++ lib.optionals (profile == "full") (fullOnlyPackages pkgs unaPackage));
+            home.packages = zigutilsPackages pkgs
+              ++ lib.optionals (profile == "full") (fullOnlyPackages pkgs unaPackage);
             home.username = username;
             home.homeDirectory = homeDirectory;
           }
@@ -180,9 +164,9 @@
   in {
     homeManagerModules.default = { pkgs, ... }: {
       imports = homeModules;
-      home.packages = builtins.filter (p: p != null) (
+      home.packages =
         zigutilsPackages pkgs
-        ++ fullOnlyPackages pkgs (buildUna pkgs));
+        ++ fullOnlyPackages pkgs (buildUna pkgs);
       _module.args.una = buildUna pkgs;
       # profiles.nix defaults dotfiles.profile to "full", so external
       # consumers of homeManagerModules.default get the same config as before.

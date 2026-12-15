@@ -5,7 +5,7 @@
 #         (fury). No GHC, no agents, no cloud, no node/python.
 #   dev   core + programming languages (node, python, clojure, janet), emacs.
 #   full  dev + agents (llm-agents, datumctl, yolo, opencode2, ...), cloud
-#         CLIs, desktop packages, network diagnostics, jolt and una (built
+#         CLIs, desktop packages, network diagnostics and una (built
 #         with cached GHC). This is what `<user>@<system>` (no suffix) maps
 #         to, and what machines built before profiles existed were building.
 profile="${PROFILE:-}"
@@ -43,7 +43,7 @@ echo BUILDING "$config"
 
   if [ "${UPDATE:-}" = "1" ]; then
     echo "Updating flake dependencies..."
-    NIX_CONFIG="extra-experimental-features = nix-command flakes flake-self-attrs" \
+    NIX_CONFIG="extra-experimental-features = nix-command flakes" \
       nix flake update
   fi
 

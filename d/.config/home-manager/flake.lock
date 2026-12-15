@@ -163,28 +163,6 @@
         "type": "github"
       }
     },
-    "jolt": {
-      "inputs": {
-        "makes": "makes",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797207988,
-        "narHash": "sha256-4FvMqiUwgoFqrrh4j/KhR4BwD6C4hcM1sX2+QTojwcc=",
-        "ref": "refs/heads/main",
-        "rev": "901717abce545da6cb248355b30a547699431361",
-        "revCount": 7335,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/jolt-lang/jolt"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://github.com/jolt-lang/jolt"
-      }
-    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -205,23 +183,6 @@
       "original": {
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "type": "github"
-      }
-    },
-    "makes": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1785480273,
-        "narHash": "sha256-/g8O4PW0v3NNChKyrWw/EqpEAUCKiI9/KFE2EiXoUlA=",
-        "owner": "makeplus",
-        "repo": "makes",
-        "rev": "d14cb578c2f04e6f9d00e01c7c4e416a9baf94e9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "makeplus",
-        "repo": "makes",
-        "rev": "d14cb578c2f04e6f9d00e01c7c4e416a9baf94e9",
         "type": "github"
       }
     },
@@ -246,7 +207,6 @@
         "datumctl": "datumctl",
         "home-manager": "home-manager",
         "iets": "iets",
-        "jolt": "jolt",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs",
         "una-src": "una-src",

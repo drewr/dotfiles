@@ -12,7 +12,7 @@ headless machines must not accidentally build the full agent stack.
 |---|---|---|
 | `core` | Base shell: git, tmux, fzf, ripgrep, gh, jujutsu, gnumake, vim, mosh, autossh, zigutils (zsh-nix-env, zsh-hist, ...), rex/util scripts. No GHC, no agents, no node/python/emacs, no cloud CLIs. | Rescue shells, low-power boxes (fury) |
 | `dev` | core ∪ node, python3, clojure (babashka/leiningen), janet, emacs, pandoc | Workstations that code |
-| `full` | dev ∪ agents (llm-agents, opencode, datumctl, yolo, iets), cloud CLIs (awscli2, gcloud, kubectl), podman, desktop packages, network diagnostics (nmap/tcpdump/mtr), jolt and `una`. This is `<user>@<system>` with no suffix — exactly what machines built before profiles existed got. | Laptops/desktops |
+| `full` | dev ∪ agents (llm-agents, opencode, datumctl, yolo, iets), cloud CLIs (awscli2, gcloud, kubectl), podman, desktop packages, network diagnostics (nmap/tcpdump/mtr) and `una`. This is `<user>@<system>` with no suffix — exactly what machines built before profiles existed got. | Laptops/desktops |
 
 - Config names: `aar@x86_64-linux` = full, `aar@x86_64-linux-dev`, `aar@x86_64-linux-core`; same for the other systems and `drewr@`.
 - Activation flips only what the selected profile manages; switching to a smaller tier removes the extra managed files/packages. It does not garbage-collect the store — on a small-disk machine, run `nix-collect-garbage -d` after downsizing.
@@ -26,7 +26,7 @@ The repo is NOT built in place. `make install` copies files into `$HOME`, then H
 
 - `make install` — `zsh install`: copies `zprofile`, `zshrc`, `zshenv` and `zsh.d/` into `$HOME`, tar-extracts the whole `d/` tree over `$HOME` (this is how the `~/bin` scripts, `~/.claude/skills` and `~/.ssh/rc` arrive), and creates `$HOME/go`.
 - `make home` — runs `make install` first, then `zsh build-home-manager` (build + switch). Requires `PROFILE=core|dev|full` (see "Profiles" below).
-- `make update` — `nix flake update --flake d/.config/home-manager` (regenerates the lockfile only), with `flake-self-attrs` enabled for jolt's submodules and `accept-flake-config` so the flake's own substituters apply.
+- `make update` — `nix flake update --flake d/.config/home-manager` (regenerates the lockfile only), with `accept-flake-config` so the flake's own substituters apply.
 - `make news` — `home-manager news` for the current `<user>@<system>` (plus the `-core`/`-dev` suffix when `PROFILE` selects a smaller tier); Home Manager's own lookup doesn't match this flake's config names. Requires `PROFILE`.
 - `./build-home-manager` — by itself, builds and switches from the **installed** `$HOME/.config/home-manager`. If you edit the repo's Nix files, run `make install` (or `make home`) first, or the edit won't be picked up. Honours `UPDATE=1` (flake update before building) and `NIXPKGS_INPUT=<flake-ref>` (override the nixpkgs input). Requires `PROFILE=core|dev|full`; there is deliberately no default.
 - `./update-dotfiles` — the whole loop: `git pull --ff-only`, `make update`, `make home`, then `git add . && git commit -m "chore: update deps"` (skips the commit when nothing changed). Flags: `-m MSG`, `--no-pull`, `--no-commit`, `--stash`.
@@ -45,7 +45,6 @@ d/.config/home-manager/     # Nix flake + modules (the real config)
   flake.nix                 # inputs, mkHomeConfig, homeConfigurations (3 profiles each)
   profiles.nix               # the dotfiles.profile option (core|dev|full)
   default.nix / util.nix / clojure.nix / desktop.nix / network.nix
-  jolt.nix                  # builds the jolt package (not a home module)
   flake.lock                # pinned deps, committed
   d/                        # sources for home.file entries (gitconfig, tmux.conf,
                             #   ssh-allowed-signers, bin/, claude-settings-defaults.json, ...)
@@ -76,7 +75,7 @@ Deciding where a script belongs:
 ## Adding / modifying configuration
 
 - **Packages** — edit the relevant module's `home.packages` list (default.nix splits `corePackages` / `devPackages` / `fullPackages`; util/clojure/janet are concern modules with `isDev`/`isFull` gates; desktop/network are full-only), mark the tier each package belongs to, then `PROFILE=<tier> make home`. When adding a package, decide its tier on purpose: does a minimal/rescue box need it to function?
-- **Flake deps** — add to `inputs` in `flake.nix`, wire into `outputs`, then resolve the lockfile (`make update`). `nixpkgs` is not pinned directly: it is `follows = "llm-agents/nixpkgs"`. A new input should follow `nixpkgs` too unless it must diverge. `jolt` uses the `git+https` scheme because its flake sets `inputs.self.submodules`.
+- **Flake deps** — add to `inputs` in `flake.nix`, wire into `outputs`, then resolve the lockfile (`make update`). `nixpkgs` is not pinned directly: it is `follows = "llm-agents/nixpkgs"`. A new input should follow `nixpkgs` too unless it must diverge.
 - **Zsh** — new module files in `zsh.d/` with numeric prefix (e.g. `35-myconfig`); lower numbers load first (`zshrc` sources `~/.zsh.d/[0-9][0-9]*[^~]`). Platform-specific bits go in `zsh.Darwin` / `zsh.Linux`, sourced as `zsh.${OS}`.
 - **Exact-string note**: `home.file` sources resolve relative to the module file (`./d/...` = `d/.config/home-manager/d/...`), not the repo root.
 
@@ -92,7 +91,6 @@ Deciding where a script belongs:
 - `llm-agents.nix` — provides claude-code, antigravity-cli, codex, pi, pi-acp and herdr; its `opencode2` is wrapped and exposed as `opencode`.
 - `home-manager` (follows nixpkgs), `zigutils` (zsh-nix-env, gitclone, tmphttp, zsh-hist), `datumctl`, `yolo`.
 - `una-src` — Haskell tool, full-tier only, built from source with `pkgs.haskell.packages.ghc910`, nixpkgs' default GHC, so the compiler and its libraries come prebuilt from cache.nixos.org; only una's own sources compile. There is no separate `nixpkgs-haskell` pin. Never move it to a non-default GHC.
-- `jolt` — `git+https` (its flake needs submodules); no aarch64-linux package upstream, so it is null-filtered there.
 
 ## Notes
 

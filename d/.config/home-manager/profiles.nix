@@ -7,7 +7,7 @@
 #   dev   — core + programming languages (node, python, clojure, janet),
 #           emacs and documentation tooling.
 #   full  — dev + agents (llm-agents, datumctl, yolo, ...), cloud CLIs,
-#           desktop packages, network diagnostics, jolt and una. The default,
+#           desktop packages, network diagnostics and una. The default,
 #           and what `<user>@<system>` (no suffix) has always built.
 #
 # core ⊂ dev ⊂ full; modules gate their payload with lib.optionals / mkIf on
