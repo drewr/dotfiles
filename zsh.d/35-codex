@@ -1,0 +1,15 @@
+# Codex picks its prompt fill from the tmux background at startup.
+codex() {
+  local previous
+  if [[ -n $TMUX && -n $TMUX_PANE && -t 1 ]] &&
+     previous=$(tmux display-message -p -t "$TMUX_PANE" 'bg=#{pane_bg},fg=#{pane_fg}') &&
+     tmux select-pane -t "$TMUX_PANE" -P 'bg=#ffffff,fg=#101010'; then
+    {
+      command codex "$@"
+    } always {
+      tmux select-pane -t "$TMUX_PANE" -P "$previous"
+    }
+  else
+    command codex "$@"
+  fi
+}
