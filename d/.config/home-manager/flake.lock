@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796842712,
-        "narHash": "sha256-u9eOcfF8JjRVWBuKZg5HYT1MI6zEg1jxdQTGzMLJ/Ec=",
+        "lastModified": 1797371947,
+        "narHash": "sha256-KFbG7nFykt2FZVD5Eek56lfEupfO9OaiyhKiIpbAIvY=",
         "owner": "datum-cloud",
         "repo": "datumctl",
-        "rev": "6a1b71392e19268b96dfeb0b6714800c559e431c",
+        "rev": "11cfb9015c20c99460928707a63aca65ac4e831f",
         "type": "github"
       },
       "original": {
@@ -129,11 +129,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797138132,
-        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -150,11 +150,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796853652,
-        "narHash": "sha256-iMJKbyPF03DAGEa2XjKEcKIcf78ra2oQtdpSZrAEUBk=",
+        "lastModified": 1797294136,
+        "narHash": "sha256-3FQugBwMPCJ2W+5xYDcZUduqRDTknIiENRSQ4wptIC8=",
         "owner": "numtide",
         "repo": "iets",
-        "rev": "1e5aae36bbc046f0d4086df95aea6ef60da50c3a",
+        "rev": "7a2de43a07df79a7b7763826710e6c68b23dbb24",
         "type": "github"
       },
       "original": {
@@ -173,11 +173,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797151152,
-        "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
+        "lastModified": 1797417168,
+        "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
+        "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
         "type": "github"
       },
       "original": {
@@ -188,11 +188,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797024251,
-        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
+        "lastModified": 1797314405,
+        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5845f98838c97f955775009bea141c8e442b692c",
+        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
         "type": "github"
       },
       "original": {
@@ -285,11 +285,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797203284,
-        "narHash": "sha256-VB2rRFK4iGr41oRJS5iPKxXgvFoXbeyOBtUic9LRAwg=",
+        "lastModified": 1797437517,
+        "narHash": "sha256-34TEZL1LTS+wYkhJ5SdvlakztwyKH75tSNfawf9H9Mw=",
         "owner": "drewr",
         "repo": "yolo",
-        "rev": "6ec6ecb2e7ab7bb9d840ed1b48b5160917495e85",
+        "rev": "8f79f9b53f52075adf0b28a39a8585566a637aad",
         "type": "github"
       },
       "original": {
@@ -306,11 +306,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797007661,
-        "narHash": "sha256-kwbnCqd6AeCuaYJRxmHguPxnf8K4/KdmpT1LE7wwgXw=",
+        "lastModified": 1797442709,
+        "narHash": "sha256-0JiNQIbLMWvaEbIEDApDpDJQ6uKkGaFGrwaIOezTYIU=",
         "ref": "refs/heads/main",
-        "rev": "1f13a5dbcea7a0599b00a61cc7f1ae2bb749ab34",
-        "revCount": 55,
+        "rev": "ce37eea2573e94dbdfafe6d8ef84a3ced7cff442",
+        "revCount": 56,
         "type": "git",
         "url": "https://git.sr.ht/~drewr/zigutils"
       },
