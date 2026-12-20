@@ -138,6 +138,7 @@
         ];
         extraSpecialArgs = {
           una = unaPackage;
+          piPackage = llm-agents.packages.${system}.pi;
         };
       };
 
@@ -168,6 +169,8 @@
         zigutilsPackages pkgs
         ++ fullOnlyPackages pkgs (buildUna pkgs);
       _module.args.una = buildUna pkgs;
+      _module.args.piPackage =
+        llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
       # profiles.nix defaults dotfiles.profile to "full", so external
       # consumers of homeManagerModules.default get the same config as before.
     };

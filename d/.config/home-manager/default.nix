@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, piPackage, ... }:
 
 let
   profile = config.dotfiles.profile;
@@ -106,6 +106,11 @@ let
 
   fullFiles = {
     ".claude/settings.defaults.json".source = ./d/claude-settings-defaults.json;
+    # Pi ships plan mode as an example extension, not a built-in. Link the
+    # copy from the pinned pi package so it tracks pi version bumps without
+    # vendoring the source here.
+    ".pi/agent/extensions/plan-mode".source =
+      "${piPackage}/libexec/pi/examples/extensions/plan-mode";
     "bin/gcp-env" = { source = ./d/bin/gcp-env; executable = true; };
     "bin/oc-status" = { source = ./d/bin/oc-status; executable = true; };
   };
