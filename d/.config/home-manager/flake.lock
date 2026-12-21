@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797371947,
-        "narHash": "sha256-KFbG7nFykt2FZVD5Eek56lfEupfO9OaiyhKiIpbAIvY=",
+        "lastModified": 1797728340,
+        "narHash": "sha256-SFeXYmx7nALSXn+Z3Q+GBV+wveL5F+mk1W7Btlq/18Q=",
         "owner": "datum-cloud",
         "repo": "datumctl",
-        "rev": "11cfb9015c20c99460928707a63aca65ac4e831f",
+        "rev": "e46654463b0ec00d826c1a25aa5b31d91a7bce1d",
         "type": "github"
       },
       "original": {
@@ -129,11 +129,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797414674,
-        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
+        "lastModified": 1797815796,
+        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
+        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
         "type": "github"
       },
       "original": {
@@ -173,11 +173,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797417168,
-        "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
+        "lastModified": 1797811763,
+        "narHash": "sha256-5RvEbzgsGxak6qegalQ9cw4s8y3rFUfz18P1G70m1Gk=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
+        "rev": "5a567e45e3b8f99f4d25e4f53649c20dfbcbaa07",
         "type": "github"
       },
       "original": {
@@ -188,11 +188,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797314405,
-        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
         "type": "github"
       },
       "original": {
@@ -285,11 +285,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797437517,
-        "narHash": "sha256-34TEZL1LTS+wYkhJ5SdvlakztwyKH75tSNfawf9H9Mw=",
+        "lastModified": 1797539976,
+        "narHash": "sha256-W3QqCn3mfYoCEyEmgseAm3bm9CGfovmmm/qtKzgKJXs=",
         "owner": "drewr",
         "repo": "yolo",
-        "rev": "8f79f9b53f52075adf0b28a39a8585566a637aad",
+        "rev": "ea47eedbc5a749fbc517d23e9f4f274d26997141",
         "type": "github"
       },
       "original": {
