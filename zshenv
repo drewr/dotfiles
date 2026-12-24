@@ -149,12 +149,15 @@ ssh_auth_sock_relink() {
 zmodload zsh/system 2>/dev/null
 ssh_auth_sock_scan_bounded() {
   local fd pid reply_line
+  # Silence stderr inside the child only: a redirect on this exec would apply
+  # to the whole shell for good.
   exec {fd}< <(
+    exec 2>/dev/null
     ssh_auth_sock_scan "$@"
     st=$?
     ssh_auth_sock_relink
     print -r -- "$st ${SSH_AUTH_SOCK-}"
-  ) 2>/dev/null
+  )
   pid=${sysparams[procsubstpid]-}
   if ! IFS= read -r -t 3 -u $fd reply_line; then
     [[ $pid == <1-> ]] && kill $pid 2>/dev/null
