@@ -60,9 +60,12 @@ _zshenv_path=($path)
 
 _ssh_add_bound=()
 if (( $+commands[timeout] )); then
-  _ssh_add_bound=(timeout 3)
+  _ssh_add_bound=(timeout 2)
 elif (( $+commands[gtimeout] )); then
-  _ssh_add_bound=(gtimeout 3)
+  _ssh_add_bound=(gtimeout 2)
+elif [[ -x /usr/bin/perl ]]; then
+  # Stock macOS has neither. The alarm survives exec and kills the command.
+  _ssh_add_bound=(/usr/bin/perl -e 'alarm shift; exec @ARGV or exit 127' 2)
 fi
 
 # Agent socket $1: 0 live with keys, 1 live but empty, 2 unusable.
@@ -82,7 +85,7 @@ ssh_auth_sock_state() {
 # inherit it, so ask launchd.
 ssh_auth_sock_launchd() {
   [[ $OS == Darwin ]] || return 1
-  launchctl print gui/$UID 2>/dev/null |
+  $_ssh_add_bound launchctl print gui/$UID 2>/dev/null |
     sed -n 's/.*SSH_AUTH_SOCK => \(.*\)$/\1/p' | head -1
 }
 
@@ -128,6 +131,44 @@ ssh_auth_sock_scan() {
 typeset -g _ssh_auth_sock_miss _ssh_auth_sock_miss_sock _ssh_auth_sock_miss_at
 zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
 
+# launchd's socket path changes every login, which leaves the symlink
+# dangling. Repoint it, but never replace a socket that still exists:
+# ~/.ssh/rc may have linked a forwarded agent.
+ssh_auth_sock_relink() {
+  local link=$HOME/.ssh/ssh_auth_sock
+  [[ $OS == Darwin && ! -S $link ]] || return 0
+  [[ $SSH_AUTH_SOCK == (/private|)/var/run/com.apple.launchd.*/Listeners ]] || return 0
+  ln -sfn $SSH_AUTH_SOCK $link
+}
+
+# Run the whole scan in a child and wait at most 3s for its answer, so no
+# agent, launchctl or network hang can block the shell. The wait is zsh's own
+# read -t and needs no external tool. The per-probe bound is shorter, so one
+# dead agent leaves time for the next, and it reaps probes left behind when
+# the child is killed. On timeout SSH_AUTH_SOCK is unset, as when none answers.
+zmodload zsh/system 2>/dev/null
+ssh_auth_sock_scan_bounded() {
+  local fd pid reply_line
+  exec {fd}< <(
+    ssh_auth_sock_scan "$@"
+    st=$?
+    ssh_auth_sock_relink
+    print -r -- "$st ${SSH_AUTH_SOCK-}"
+  ) 2>/dev/null
+  pid=${sysparams[procsubstpid]-}
+  if ! IFS= read -r -t 3 -u $fd reply_line; then
+    [[ $pid == <1-> ]] && kill $pid 2>/dev/null
+    reply_line="1 "
+  fi
+  exec {fd}<&-
+  if [[ -n ${reply_line#* } ]]; then
+    export SSH_AUTH_SOCK=${reply_line#* }
+  else
+    unset SSH_AUTH_SOCK
+  fi
+  return ${reply_line%% *}
+}
+
 ssh_auth_sock_pick() {
   # Glob qualifiers: N allow no match, = sockets, U ours, om newest first.
   local -a socks
@@ -139,7 +180,7 @@ ssh_auth_sock_pick() {
      (( EPOCHSECONDS - _ssh_auth_sock_miss_at < 30 )); then
     return
   fi
-  if ssh_auth_sock_scan $socks; then
+  if ssh_auth_sock_scan_bounded $socks; then
     _ssh_auth_sock_miss_at=
   else
     _ssh_auth_sock_miss=$key
