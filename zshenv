@@ -53,10 +53,10 @@ export PATH
 _zshenv_path=($path)
 
 # Bind SSH_AUTH_SOCK to a live agent, preferring one that holds keys. This
-# runs here so non-interactive shells can sign too; zsh.d/20-fns reruns it
-# before every command. Candidates, in order: the inherited value, the
-# ~/.ssh/ssh_auth_sock symlink (kept by ~/.ssh/rc), sshd's own sockets, and
-# on macOS the launchd agent. A live but empty agent is the fallback.
+# runs at shell startup so non-interactive shells can sign too. Candidates, in
+# order: the inherited value, the ~/.ssh/ssh_auth_sock symlink (kept by
+# ~/.ssh/rc), sshd's own sockets, and on macOS the launchd agent. A live but
+# empty agent is the fallback.
 
 _ssh_add_bound=()
 if (( $+commands[timeout] )); then
@@ -123,11 +123,12 @@ ssh_auth_sock_scan() {
   return 1
 }
 
-# Cache scan results so preexec does not probe the agent on every command.
-# A miss is cached for 30s (an empty agent can gain keys without any socket
-# changing); a successfully verified key-bearing socket is trusted for 60s
-# while its path still exists. Without the success cache, every command in a
-# long-lived shell adds another connection to the shared launchd agent.
+# Cache scan results so repeated calls to ssh_auth_sock_pick do not keep
+# probing the agent. A miss is cached for 30s (an empty agent can gain keys
+# without any socket changing); a successfully verified key-bearing socket is
+# trusted for 60s while its path still exists. The per-command preexec hook is
+# deliberately not installed: probing the shared launchd agent from every
+# command in every shell contributed to its file-descriptor exhaustion.
 typeset -g _ssh_auth_sock_miss _ssh_auth_sock_miss_sock _ssh_auth_sock_miss_at
 typeset -g _ssh_auth_sock_ok_sock _ssh_auth_sock_ok_at
 zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null

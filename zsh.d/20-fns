@@ -33,11 +33,6 @@ gitcb() {
   git checkout -b ${1:t} $1
 }
 
-# Re-resolve the agent before each command, so long-lived shells follow a
-# new forwarded connection or drop a dead one. zshenv caches verified sockets
-# and misses, so this is a cheap check on most commands.
-preexec_functions+=ssh_auth_sock_pick
-
 # A dropped session can leave the terminal reporting mouse and focus events
 # as text. Turn reporting off at each prompt and discard queued reports,
 # keeping any real typeahead.
