@@ -123,12 +123,13 @@ ssh_auth_sock_scan() {
   return 1
 }
 
-# Set when a scan ends without an agent that holds keys: the sockets it saw,
-# what it left in SSH_AUTH_SOCK, and when. While all three still hold, skip
-# rescanning, so a half-dead forward doesn't cost every command the timeout.
-# Only for 30s, because an empty agent can gain keys without any socket
-# changing.
+# Cache scan results so preexec does not probe the agent on every command.
+# A miss is cached for 30s (an empty agent can gain keys without any socket
+# changing); a successfully verified key-bearing socket is trusted for 60s
+# while its path still exists. Without the success cache, every command in a
+# long-lived shell adds another connection to the shared launchd agent.
 typeset -g _ssh_auth_sock_miss _ssh_auth_sock_miss_sock _ssh_auth_sock_miss_at
+typeset -g _ssh_auth_sock_ok_sock _ssh_auth_sock_ok_at
 zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
 
 # launchd's socket path changes every login, which leaves the symlink
@@ -173,6 +174,13 @@ ssh_auth_sock_scan_bounded() {
 }
 
 ssh_auth_sock_pick() {
+  # Fast path: a recently verified socket with keys is still present, so skip
+  # the glob/launchctl/ssh-add work on ordinary commands.
+  if [[ -n $EPOCHSECONDS && -n $_ssh_auth_sock_ok_at &&
+        ${SSH_AUTH_SOCK-} == $_ssh_auth_sock_ok_sock && -S $SSH_AUTH_SOCK ]] &&
+     (( EPOCHSECONDS - _ssh_auth_sock_ok_at < 60 )); then
+    return
+  fi
   # Glob qualifiers: N allow no match, = sockets, U ours, om newest first.
   local -a socks
   socks=($HOME/.ssh/ssh_auth_sock /tmp/ssh-*/agent.*(N=Uom))
@@ -185,7 +193,10 @@ ssh_auth_sock_pick() {
   fi
   if ssh_auth_sock_scan_bounded $socks; then
     _ssh_auth_sock_miss_at=
+    _ssh_auth_sock_ok_sock=${SSH_AUTH_SOCK-}
+    _ssh_auth_sock_ok_at=$EPOCHSECONDS
   else
+    _ssh_auth_sock_ok_at=
     _ssh_auth_sock_miss=$key
     _ssh_auth_sock_miss_sock=${SSH_AUTH_SOCK-}
     _ssh_auth_sock_miss_at=$EPOCHSECONDS
