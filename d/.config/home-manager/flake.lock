@@ -47,16 +47,14 @@
     "datumctl": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
+        "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1798489275,
-        "narHash": "sha256-0Z4MU7GCKNakWcI5SZVXwJxuhbwdVA/jDEWYzECBdQc=",
+        "lastModified": 1798578323,
+        "narHash": "sha256-oa9MXPjMcCA3WN9lUoVI+YbID1aTbWfOLfgwWunkONQ=",
         "owner": "datum-cloud",
         "repo": "datumctl",
-        "rev": "9945f5624e951ad12fe4e7d23519c0dfcc3965ef",
+        "rev": "bb4cf58754b7cf8dda57e3e326143d2218304714",
         "type": "github"
       },
       "original": {
@@ -188,6 +186,22 @@
     },
     "nixpkgs": {
       "locked": {
+        "lastModified": 1791734076,
+        "narHash": "sha256-i5qk1kLiit98rRbh1AXmWBNT9QXC/y4l5Wk/u5EdpDQ=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "7fd4004d0511991fff3a0524856a9be09e28c5f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
         "lastModified": 1797493581,
         "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
         "owner": "NixOS",
@@ -208,7 +222,7 @@
         "home-manager": "home-manager",
         "iets": "iets",
         "llm-agents": "llm-agents",
-        "nixpkgs": "nixpkgs",
+        "nixpkgs": "nixpkgs_2",
         "una-src": "una-src",
         "yolo": "yolo",
         "zigutils": "zigutils"
