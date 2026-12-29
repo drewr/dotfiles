@@ -10,9 +10,9 @@ headless machines must not accidentally build the full agent stack.
 
 | Tier | Contents | Use for |
 |---|---|---|
-| `core` | Base shell: git, tmux, fzf, ripgrep, gh, jujutsu, gnumake, vim, mosh, autossh, zigutils (zsh-nix-env, zsh-hist, ...), rex/util scripts. No GHC, no agents, no node/python/emacs, no cloud CLIs. | Rescue shells, low-power boxes (fury) |
+| `core` | Base shell: git, tmux, fzf, ripgrep, gh, jujutsu, gnumake, vim, mosh, autossh, datumctl, zigutils (zsh-nix-env, zsh-hist, ...), rex/util scripts. No GHC, no agents, no node/python/emacs, no desktop/cloud CLI extras. | Rescue shells, low-power boxes (fury) |
 | `dev` | core ∪ node, python3, clojure (babashka/leiningen), janet, emacs, pandoc | Workstations that code |
-| `full` | dev ∪ agents (llm-agents, opencode, datumctl, yolo, iets), cloud CLIs (awscli2, gcloud, kubectl), podman, desktop packages, network diagnostics (nmap/tcpdump/mtr) and `una`. This is `<user>@<system>` with no suffix — exactly what machines built before profiles existed got. | Laptops/desktops |
+| `full` | dev ∪ agents (llm-agents, opencode, yolo, iets), cloud CLIs (awscli2, gcloud, kubectl, kubelogin-oidc), podman, desktop packages, network diagnostics (nmap/tcpdump/mtr) and `una`. This is `<user>@<system>` with no suffix — exactly what machines built before profiles existed got. | Laptops/desktops |
 
 - Config names: `aar@x86_64-linux` = full, `aar@x86_64-linux-dev`, `aar@x86_64-linux-core`; same for the other systems and `drewr@`.
 - Activation flips only what the selected profile manages; switching to a smaller tier removes the extra managed files/packages. It does not garbage-collect the store — on a small-disk machine, run `nix-collect-garbage -d` after downsizing.

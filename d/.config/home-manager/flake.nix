@@ -97,14 +97,13 @@
         [ "zsh-nix-env" "gitclone" "tmphttp" "zsh-hist" ];
 
     # Everything beyond the zigutils tools: agents, cloud CLIs and una.
-    # Full tier only.
+    # Full tier only. datumctl is in corePackages (default.nix).
     fullOnlyPackages = pkgs: unaPackage:
       let
         system = pkgs.stdenv.hostPlatform.system;
       in
       [
         llm-agents.packages.${system}.claude-code
-        datumctl.packages.${system}.default
         yolo.packages.${system}.default
         llm-agents.packages.${system}.antigravity-cli
         llm-agents.packages.${system}.codex
@@ -139,6 +138,7 @@
         extraSpecialArgs = {
           una = unaPackage;
           piPackage = llm-agents.packages.${system}.pi;
+          datumctlPackage = datumctl.packages.${system}.default;
         };
       };
 
@@ -171,6 +171,8 @@
       _module.args.una = buildUna pkgs;
       _module.args.piPackage =
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
+      _module.args.datumctlPackage =
+        datumctl.packages.${pkgs.stdenv.hostPlatform.system}.default;
       # profiles.nix defaults dotfiles.profile to "full", so external
       # consumers of homeManagerModules.default get the same config as before.
     };

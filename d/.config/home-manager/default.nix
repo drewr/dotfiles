@@ -1,4 +1,4 @@
-{ config, pkgs, lib, piPackage, ... }:
+{ config, pkgs, lib, piPackage, datumctlPackage, ... }:
 
 let
   profile = config.dotfiles.profile;
@@ -26,6 +26,7 @@ let
   corePackages = [
     pkgs.autossh
     pkgs.curlFull
+    datumctlPackage
     pkgs.fzf
     pkgs.gh
     pkgs.git
