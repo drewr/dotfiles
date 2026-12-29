@@ -68,6 +68,7 @@ let
     pkgs.ispell
     pkgs.jet
     pkgs.kubectl
+    pkgs.kubelogin-oidc
     pkgs.podman
     pkgs.simple-http-server
   ];
