@@ -96,6 +96,58 @@
       map (name: zigutils.packages.${pkgs.stdenv.hostPlatform.system}.${name})
         [ "zsh-nix-env" "gitclone" "tmphttp" "zsh-hist" ];
 
+    # Core machines (e.g. low-power fury) get datumctl's pinned official
+    # GoReleaser release instead of compiling the Go/k8s dependency closure
+    # from source. Full/dev keep the flake package so they track the pinned
+    # datumctl flake input.
+    datumctlRelease = pkgs: let
+      version = "0.25.0";
+      tag = "v${version}";
+      system = pkgs.stdenv.hostPlatform.system;
+      assets = {
+        x86_64-linux = {
+          asset = "datumctl_Linux_x86_64.tar.gz";
+          hash = "sha256-0JDKNycGkwnS9ohhxx33duU/XsmesHkVHhGN0QJVJdg=";
+        };
+        aarch64-linux = {
+          asset = "datumctl_Linux_arm64.tar.gz";
+          hash = "sha256-33Ca2Phcji6LtAF3yAJgqrjM/QsoeB602b+NOR0lMsw=";
+        };
+        x86_64-darwin = {
+          asset = "datumctl_Darwin_x86_64.tar.gz";
+          hash = "sha256-RNB+DIj1fMQvDLhSO37/BhR01+4sMRe4ZLwoRBastDg=";
+        };
+        aarch64-darwin = {
+          asset = "datumctl_Darwin_arm64.tar.gz";
+          hash = "sha256-6FyhblPUYXgxKVJl2xy7+UDuS6J1B9nOUc/uyJkdXHY=";
+        };
+      };
+      inherit (assets.${system}) asset hash;
+    in pkgs.stdenvNoCC.mkDerivation {
+      pname = "datumctl";
+      inherit version;
+      src = pkgs.fetchurl {
+        url = "https://github.com/datum-cloud/datumctl/releases/download/${tag}/${asset}";
+        inherit hash;
+      };
+      dontConfigure = true;
+      dontBuild = true;
+      installPhase = ''
+        runHook preInstall
+        install -Dm755 datumctl $out/bin/datumctl
+        if [ -d share ]; then cp -r share $out/; fi
+        if [ -f LICENSE ]; then install -Dm644 LICENSE $out/share/doc/datumctl/LICENSE; fi
+        if [ -f NOTICE ]; then install -Dm644 NOTICE $out/share/doc/datumctl/NOTICE; fi
+        runHook postInstall
+      '';
+      meta = with lib; {
+        description = "A CLI for interacting with the Datum platform";
+        homepage = "https://www.datum.net/docs/quickstart/datumctl/";
+        license = licenses.asl20;
+        mainProgram = "datumctl";
+      };
+    };
+
     # Everything beyond the zigutils tools: agents, cloud CLIs and una.
     # Full tier only. datumctl is in corePackages (default.nix).
     fullOnlyPackages = pkgs: unaPackage:
@@ -138,7 +190,10 @@
         extraSpecialArgs = {
           una = unaPackage;
           piPackage = llm-agents.packages.${system}.pi;
-          datumctlPackage = datumctl.packages.${system}.default;
+          datumctlPackage =
+            if profile == "core"
+            then datumctlRelease pkgs
+            else datumctl.packages.${system}.default;
         };
       };
 
