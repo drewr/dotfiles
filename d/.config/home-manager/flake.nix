@@ -130,6 +130,7 @@
         url = "https://github.com/datum-cloud/datumctl/releases/download/${tag}/${asset}";
         inherit hash;
       };
+      sourceRoot = ".";
       dontConfigure = true;
       dontBuild = true;
       installPhase = ''
