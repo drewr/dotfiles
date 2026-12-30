@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# free-up-space: reclaim disk space on any skynet machine.
+#
+# Installed by Home Manager for every user, system and profile (core, dev,
+# full). Each cleanup step is independent: if one fails, the rest still run,
+# and the script exits nonzero so callers can tell something went wrong.
+#
+# To evolve this for the fleet, add a new section below. Keep steps idempotent,
+# quiet-ish, and safe to run routinely; skip gracefully when a tool is absent.
+set -u
+
+status=0
+
+section() {
+  printf '\n==> %s\n' "$1"
+}
+
+warn() {
+  printf 'free-up-space: %s\n' "$*" >&2
+}
+
+fail() {
+  printf 'free-up-space: %s failed\n' "$*" >&2
+  status=1
+}
+
+# Nix: delete old generations and GC roots, then unreferenced store paths.
+if command -v nix-collect-garbage >/dev/null 2>&1; then
+  section "Nix garbage collection"
+  nix-collect-garbage -d || fail "nix-collect-garbage"
+else
+  warn "skipping Nix garbage collection: nix-collect-garbage not found"
+fi
+
+# Rust: run cargo clean in every Cargo project under ~/src. rg skips hidden
+# and ignored trees, matching the original one-liner and avoiding vendored or
+# build directories.
+if [ ! -d "$HOME/src" ]; then
+  warn "skipping Rust clean: $HOME/src not found"
+elif ! command -v rg >/dev/null 2>&1; then
+  warn "skipping Rust clean: rg not found"
+elif ! command -v cargo >/dev/null 2>&1; then
+  warn "skipping Rust clean: cargo not found"
+else
+  section "Rust target directories under $HOME/src"
+  while IFS= read -r -d '' manifest; do
+    dir=$(dirname "$manifest")
+    rel=${dir#./}
+    if [ "$rel" = "." ]; then
+      target="$HOME/src"
+    else
+      target="$HOME/src/$rel"
+    fi
+    printf '  %s\n' "$target"
+    ( cd "$target" && cargo clean ) || fail "cargo clean in $target"
+  done < <(cd "$HOME/src" && rg -l --glob 'Cargo.toml' -0 .)
+fi
+
+exit "$status"

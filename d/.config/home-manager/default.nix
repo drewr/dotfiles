@@ -82,6 +82,7 @@ let
 
     "bin/rand".source = ./d/bin/rand;
     "bin/diskfree" = { source = ./d/bin/diskfree; executable = true; };
+    "bin/free-up-space" = { source = ./d/bin/free-up-space; executable = true; };
     "bin/tmux-pick" = { source = ./d/bin/tmux-pick; executable = true; };
 
     ".config/home-manager/current-config".text = profile;
