@@ -24,14 +24,11 @@ fail() {
   status=1
 }
 
-# Available KiB on the filesystem holding home. On macOS the root filesystem
-# is a read-only snapshot, so measure the Data volume instead, like diskfree.
+# Available KiB on the filesystem holding home on both macOS and Linux. Most
+# of the space we reclaim is under $HOME (Nix profiles, Cargo targets, container
+# image stores), so measure that filesystem rather than root.
 free_kib() {
-  mount=/
-  if [ -d /System/Volumes/Data ]; then
-    mount=/System/Volumes/Data
-  fi
-  df -Pk "$mount" 2>/dev/null | awk 'NR == 2 { print $4 }'
+  df -Pk "$HOME" 2>/dev/null | awk 'NR == 2 { print $4 }'
 }
 
 format_kib() {
@@ -75,6 +72,33 @@ else
     printf '  %s\n' "$target"
     ( cd "$target" && cargo clean ) || fail "cargo clean in $target"
   done < <(cd "$HOME/src" && rg -l --glob 'Cargo.toml' -0 .)
+fi
+
+# Container images: prune unused Docker and Podman images. Their stores are
+# commonly ~/.local/share/containers (rootless Podman), /var/lib/containers
+# (rootful Podman), ~/.local/share/docker (rootless Docker) and /var/lib/docker
+# (rootful Docker). Use the CLIs instead of deleting files underneath them so
+# metadata and the images used by existing containers stay consistent.
+if command -v podman >/dev/null 2>&1; then
+  if podman info >/dev/null 2>&1; then
+    section "Podman images"
+    podman image prune --all --force || fail "podman image prune"
+  else
+    warn "skipping Podman image prune: podman is not reachable"
+  fi
+else
+  warn "skipping Podman image prune: podman not found"
+fi
+
+if command -v docker >/dev/null 2>&1; then
+  if docker info >/dev/null 2>&1; then
+    section "Docker images"
+    docker image prune --all --force || fail "docker image prune"
+  else
+    warn "skipping Docker image prune: docker daemon not reachable"
+  fi
+else
+  warn "skipping Docker image prune: docker not found"
 fi
 
 end_free_kib=$(free_kib)
