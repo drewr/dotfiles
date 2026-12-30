@@ -9,6 +9,12 @@
 # quiet-ish, and safe to run routinely; skip gracefully when a tool is absent.
 set -u
 
+# Ctrl-C (or TERM/HUP) must abort the entire program, not just the current
+# cleanup command. Without this, `cmd || fail` would continue to later steps.
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
 status=0
 
 section() {
@@ -38,6 +44,18 @@ format_kib() {
     else if (k >= 1024) printf "%s%.2f MiB", sign, k / 1024
     else printf "%s%d KiB", sign, k
   }'
+}
+
+report_path() {
+  local path=$1 kib
+  [ -e "$path" ] || return 0
+  case "|$seen_paths|" in
+    *"|$path|"*) return 0 ;;
+  esac
+  seen_paths="$seen_paths|$path"
+  kib=$(du -sk "$path" 2>/dev/null | awk 'NR == 1 { print $1 }')
+  [ -n "$kib" ] || return 0
+  printf '  %12s  %s\n' "$(format_kib "$kib")" "$path"
 }
 
 start_free_kib=$(free_kib)
@@ -100,6 +118,38 @@ if command -v docker >/dev/null 2>&1; then
 else
   warn "skipping Docker image prune: docker not found"
 fi
+
+# Read-only report of common agent worktree locations and ~/Downloads. This
+# deletes nothing; it is here to show where large reclaimable directories are.
+report_worktree_usage() {
+  section "Disk usage (read-only; nothing deleted)"
+  seen_paths=
+  for path in \
+    "$HOME/.claude/worktrees" \
+    "$HOME/.claude-worktrees" \
+    "$HOME/.codex/worktrees" \
+    "$HOME/.codex-worktrees" \
+    "$HOME/.pi/worktrees" \
+    "$HOME/.pi-worktrees" \
+    "$HOME/.opencode/worktrees" \
+    "$HOME/.opencode-worktrees" \
+    "$HOME/.local/share/opencode/worktree" \
+    "$HOME/.local/share/opencode/worktrees" \
+    "$HOME/.local/share/claude/worktrees" \
+    "$HOME/.local/share/codex/worktrees" \
+    "$HOME/.local/share/pi/worktrees" \
+    "$HOME/.t3/worktrees" \
+    "$HOME/.config/herdr-app/data/worktree" \
+    "$HOME/review-worktrees" \
+    "$HOME/worktrees" \
+    "$HOME/src/worktrees" \
+    "$HOME"/src/*-worktrees \
+    "$HOME"/src/*/*-worktrees \
+    "$HOME/Downloads"; do
+    report_path "$path"
+  done
+}
+report_worktree_usage
 
 end_free_kib=$(free_kib)
 section "Summary"
