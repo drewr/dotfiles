@@ -24,6 +24,27 @@ fail() {
   status=1
 }
 
+# Available KiB on the filesystem holding home. On macOS the root filesystem
+# is a read-only snapshot, so measure the Data volume instead, like diskfree.
+free_kib() {
+  mount=/
+  if [ -d /System/Volumes/Data ]; then
+    mount=/System/Volumes/Data
+  fi
+  df -Pk "$mount" 2>/dev/null | awk 'NR == 2 { print $4 }'
+}
+
+format_kib() {
+  awk -v k="$1" 'BEGIN {
+    if (k < 0) { sign = "-"; k = -k } else sign = ""
+    if (k >= 1048576) printf "%s%.2f GiB", sign, k / 1048576
+    else if (k >= 1024) printf "%s%.2f MiB", sign, k / 1024
+    else printf "%s%d KiB", sign, k
+  }'
+}
+
+start_free_kib=$(free_kib)
+
 # Nix: delete old generations and GC roots, then unreferenced store paths.
 if command -v nix-collect-garbage >/dev/null 2>&1; then
   section "Nix garbage collection"
@@ -54,6 +75,15 @@ else
     printf '  %s\n' "$target"
     ( cd "$target" && cargo clean ) || fail "cargo clean in $target"
   done < <(cd "$HOME/src" && rg -l --glob 'Cargo.toml' -0 .)
+fi
+
+end_free_kib=$(free_kib)
+section "Summary"
+if [ -n "$start_free_kib" ] && [ -n "$end_free_kib" ]; then
+  recovered_kib=$((end_free_kib - start_free_kib))
+  printf 'Total recovered: %s\n' "$(format_kib "$recovered_kib")"
+else
+  warn "could not measure free space before and after"
 fi
 
 exit "$status"
