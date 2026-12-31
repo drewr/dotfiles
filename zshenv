@@ -133,13 +133,18 @@ typeset -g _ssh_auth_sock_miss _ssh_auth_sock_miss_sock _ssh_auth_sock_miss_at
 typeset -g _ssh_auth_sock_ok_sock _ssh_auth_sock_ok_at
 zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
 
-# launchd's socket path changes every login, which leaves the symlink
-# dangling. Repoint it, but never replace a socket that still exists:
-# ~/.ssh/rc may have linked a forwarded agent.
+# launchd's socket path changes every login. Logging out without a reboot
+# leaves the old socket file behind with nothing listening, so an existing
+# file proves nothing: repoint the symlink whenever it names a launchd socket
+# other than the one that just answered. Never replace another kind of socket
+# that still exists: ~/.ssh/rc may have linked a forwarded agent.
 ssh_auth_sock_relink() {
+  [[ $OS == Darwin ]] || return 0
   local link=$HOME/.ssh/ssh_auth_sock
-  [[ $OS == Darwin && ! -S $link ]] || return 0
-  [[ $SSH_AUTH_SOCK == (/private|)/var/run/com.apple.launchd.*/Listeners ]] || return 0
+  local launchd='(/private|)/var/run/com.apple.launchd.*/Listeners'
+  [[ ${SSH_AUTH_SOCK-} == ${~launchd} ]] || return 0
+  [[ -S $link && ${link:A} != ${~launchd} ]] && return 0
+  [[ -S $link && ${link:A} == ${SSH_AUTH_SOCK:A} ]] && return 0
   ln -sfn $SSH_AUTH_SOCK $link
 }
 
